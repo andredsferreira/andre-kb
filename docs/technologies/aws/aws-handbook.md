@@ -927,6 +927,9 @@ EKS).
 for clients to be able to access it. Under the hood it's an ENI that EFS creates
 in a paticular subnet and where your clients can connect.
 
+EFS can be mounted and accessed trough on premises in envrionments where VPN
+connectivty exists to AWS.
+
 ## AWS FsX
 
 FSx extends EFS providing different features for specific use cases.
@@ -1062,6 +1065,16 @@ primary key, are unstructured data sets of **key-value** pairs (much like the JS
 format). The only requirement is of a **primary key** on the table. The table
 does not have a fixed schema like in SQL databases.
 
+DynamoDB's tables are regional and HTTPS accessible. To keep traffic off the
+internet use VPC endpoints. Additionaly you should specify on the DynamoDB
+resource policy to deny any traffic that doesn't come directly from the endpoint
+(specify if string not equals aws:sourceVpce and your endpoint arn). You should
+do this because if a VPC has internet access via NAT gateway requests can still
+come from the internet.
+
+Data is encrypted at rest with AWS owned key by default. To get more
+auditability you can use KMS AWS managed keys or CMKs from KMS.
+
 DynamoDB is good at storing hierarchical data, in a structured relationship. It
 supports maps and lists as nested attributes.
 
@@ -1085,6 +1098,25 @@ items up to 4KB.
 
 **Write Capacity Unit (WCU)**: One WCU means one strongly consistent write per
 second for items up to 1KB.
+
+### Backups and recovery
+
+DynamoDB backups are very similar to RDS.
+
+**PITR** must be explicitly enabled in DynamoDB. Once restoring from a PITR
+DynamoDB always creates a new table. PITR can be enabled up to 35 days. You can
+export to S3.
+
+**On Demand Backups** are manual and give you persistence beyond 35 days but no
+PITR.
+
+### DynamoDB Streams
+
+**DynamoDB Streams**: Capture every item level changes into an ordered stream of
+records. Very useful for auditing items and event driven architectures.
+
+Stream records persist only for 24 hours and require a consumer (Lambda or
+Kinesis) to persist them, for example in S3.
 
 ## AWS Storage Gateway
 
