@@ -1333,7 +1333,7 @@ AWS.
 | Service                                   | Use Case                      | Description                                                                                                                                                                                                   |
 | ----------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | AWS Glue                                  | Analytics, ETL, and data lake | This service is a fully managed data integration service with the main features being ETL jobs, a data catalog, and crawlers.                                                                                 |
-| Athena                                    | Analytics on S3               | This service allows you to query S3 objects using SQL.                                                                                                                                                        |
+| Athena                                    | Analytics on S3               | This service allows you to query S3 objects using SQL. You can also search CloudTrail logs.                                                                                                                   |
 | Redshift                                  | Data warehouse                | This service is a managed OLAP database that functions as a data warehouse.                                                                                                                                   |
 | Kinesis Data Streams (part of Kinesis)    | Data streaming                | A real time data streaming services where consumers read data off queues in a pull model. The queue is split into shards (which you manage) each with fixed throughput. Data is retained and can be replayed. |
 | Data Firehose (formerly Kinesis Firehose) | Data delivery                 | A managed data delivery service that delivers data from producers to consumers in near real-time. Data is usually sent in batches. Data is not retained. You don't manage shards its fully serverless.        |
@@ -1425,6 +1425,7 @@ Serverless, fully serverless you don't choose anything.
 
 Provides low latency bulk data transfer from on premises storage to AWS storage.
 Or between AWS storage services.
+
 
 ## AWS Transfer Family
 
