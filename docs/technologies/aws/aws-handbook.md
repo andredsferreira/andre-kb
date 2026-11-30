@@ -207,14 +207,15 @@ management account (only member accounts).
 
 **Consolidated Billing**: The billing for every member account is consolidated
 under the management account. But Cost Explorer still breaks down costs per
-account.
+account. Reserved Instances and Saving Plans can also apply to all member
+accounts under the Organization.
 
 **Service Control Policies (SCPs)**: The governance tool in Organizations, they
 define the **maximum amount** of permissions allowed for any identity in a
-member account can have including administrators. SCP do not allow actions they
-simply do not restrict them. This means, for example, s3:* won't allow any S3
-action it simply won't restrict any, i.e, the member account identity still
-needs explicit access to S3.
+member account including administrators. SCP do not allow actions they simply do
+not restrict them. This means, for example, s3:* won't allow any S3 action it
+simply won't restrict any, i.e, the member account identity still needs explicit
+access to S3. SCPs can deny actions of course.
 
 
 # AWS Networking
@@ -1380,11 +1381,19 @@ AWS.
 | Service                                   | Use Case                      | Description                                                                                                                                                                                                   |
 | ----------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | AWS Glue                                  | Analytics, ETL, and data lake | This service is a fully managed data integration service with the main features being ETL jobs, a data catalog, and crawlers.                                                                                 |
-| Athena                                    | Analytics on S3               | This service allows you to query S3 objects using SQL. You can also search CloudTrail logs.                                                                                                                   |
 | Redshift                                  | Data warehouse                | This service is a managed OLAP database that functions as a data warehouse.                                                                                                                                   |
 | Kinesis Data Streams (part of Kinesis)    | Data streaming                | A real time data streaming services where consumers read data off queues in a pull model. The queue is split into shards (which you manage) each with fixed throughput. Data is retained and can be replayed. |
 | Data Firehose (formerly Kinesis Firehose) | Data delivery                 | A managed data delivery service that delivers data from producers to consumers in near real-time. Data is usually sent in batches. Data is not retained. You don't manage shards its fully serverless.        |
 | AWS Quicksight                            | Business Intelligence         | A managed BI service that provides dashboards and data visualization for BI.                                                                                                                                  |
+
+## AWS Athena
+
+A serverless query engine mainly used on S3 buckets. It can query other services
+like DynamoDB, RDS or Redshift through Federated Queries.
+
+**Federated Queries**: Run AWS Lambda connectors to other data sources so that
+they can be query on Athena. Besides Athena costs Lambda invocation costs also
+apply.
 
 ## AWS Glue
 
