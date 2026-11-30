@@ -18,10 +18,18 @@ Principals in AWS:
 IAM Roles have a **permission policy** (what permissions are associated with the
 role) and a **trust policy** (which principal can assume the role).
 
-AWS STS (Security Token Service) is the backbone of how IAM Roles generate their
-credentials.
+When you assume an IAM Role you are essentially acting as another identity. It's
+like impersonating that role. For cross account access this means you will act
+on the target account as that role.
 
-Assuming and using a role requires a **session token** to be present.
+AWS STS (Security Token Service) is the backbone of how IAM Roles generate their
+credentials. Assuming and using a role requires a **session token** to be
+present.
+
+Role credentials expire after 1 hour by default, but are configurable up to 12
+hours.
+
+A maximum of 10 policies can be attached to an IAM Role.
 
 If an IAM user belongs to an IAM group (with a specific policy attached), and then
 the user assumes a role. The role overlaps the policy defined in the group, that
@@ -29,6 +37,21 @@ is, the user assumes a completly new identity under the IAM Role.
 
 In order for an IAM User to be able to even assume a role he must have a policy
 with the permission sts:AssumeRole for that specific role.
+
+### IAM Roles Most Common Use Cases
+
+**EC2 Instance Profiles**: EC2 instances assume a role through their instance
+profile in order to call other AWS services.
+
+**Lambda Execution Role**: A Lambda execution role is an IAM role that grants
+permissions for the Lambda to interact with other services.
+
+**Github Actions Federation**: Allows Github Actions to assume an IAM Role
+through OIDC federation instead of storing permanent credentials on a repo.
+
+**Cross Account Access**: A role in an account allows principals from other
+accounts to assume it. In these cases you should always specify the external id
+in the destination role trust policy, this prevents the confused deputy problem.
 
 ## AWS Key Management Service (KMS)
 
@@ -173,6 +196,26 @@ to resources continously AWSConfig is the right service.
 
 The most useful fields in a event to look for: userIdentity (who),
 eventName(what), sourceIPAddress (where), and eventTime(when).
+
+# Management & Governance
+
+## AWS Organizations
+
+**Management Account**: The account that created the organization and can
+perform CRUD operations on OUs and SCPs. Importantly SCPs do not apply to the
+management account (only member accounts).
+
+**Consolidated Billing**: The billing for every member account is consolidated
+under the management account. But Cost Explorer still breaks down costs per
+account.
+
+**Service Control Policies (SCPs)**: The governance tool in Organizations, they
+define the **maximum amount** of permissions allowed for any identity in a
+member account can have including administrators. SCP do not allow actions they
+simply do not restrict them. This means, for example, s3:* won't allow any S3
+action it simply won't restrict any, i.e, the member account identity still
+needs explicit access to S3.
+
 
 # AWS Networking
 
@@ -1027,7 +1070,8 @@ different AZs.
 connections. Very useful if you have a lot of Lambdas accessing the DB, instead
 of each Lambda opening a connection they connect to the proxy which pools all
 the individual connections (Lambda creates a short lived connection per
-function), therefore, DB instance is not exhausted with max connections.
+function), therefore, DB instance is not exhausted with max connections. RDS
+proxy also keeps connections alive during failovers (Multi-AZ).
 
 **RDS Custom**: Provides an hybrid environment for SQL Server and Oracle
 databases where you have access to the OS where the databases live. AWS manages
@@ -1071,6 +1115,9 @@ resource policy to deny any traffic that doesn't come directly from the endpoint
 (specify if string not equals aws:sourceVpce and your endpoint arn). You should
 do this because if a VPC has internet access via NAT gateway requests can still
 come from the internet.
+
+DynamoDB access is not controlled via credentials but by IAM, since to access
+DynamoDB you use HTTPS endpoints.
 
 Data is encrypted at rest with AWS owned key by default. To get more
 auditability you can use KMS AWS managed keys or CMKs from KMS.
