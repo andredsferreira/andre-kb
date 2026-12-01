@@ -1130,6 +1130,10 @@ supports maps and lists as nested attributes.
 active-active model. This means users can read and write from another region,
 each replica allows that (not just reads).
 
+**TTL**: You can set TTL and let DynamoDB automatically delete items you want
+without consuming WCUs. This is a table level setting and applies to a whole
+table. Deletion after the TTL time stamp may take a while.
+
 ### Capacity Modes
 
 **On-demand**: Manages everything for you scaling automatically (can scale to 0)
@@ -1149,7 +1153,8 @@ second for items up to 1KB.
 
 ### Backups and recovery
 
-DynamoDB backups are very similar to RDS.
+DynamoDB backups are very similar to RDS. DynamoDB supports exports and imports
+from S3 natively.
 
 **PITR** must be explicitly enabled in DynamoDB. Once restoring from a PITR
 DynamoDB always creates a new table. PITR can be enabled up to 35 days. You can
@@ -1165,6 +1170,9 @@ records. Very useful for auditing items and event driven architectures.
 
 Stream records persist only for 24 hours and require a consumer (Lambda or
 Kinesis) to persist them, for example in S3.
+
+Instead of DynamoDB streams you can streams changes to **Kinesis Data Streams**
+directly providing a higher retention period of up to 1 year.
 
 ## AWS Storage Gateway
 
