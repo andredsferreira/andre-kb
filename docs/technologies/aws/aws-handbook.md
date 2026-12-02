@@ -388,6 +388,8 @@ EC2 instance serving web content. CloudFront also provides **TLS termination**,
 DDoS protection, WAF Integration and access control. You can easily setup ACM
 certificates with CloudFront.
 
+Cloudfront only accepts certificates from ACM in us-east-1 region.
+
 **Distribution**: The main resource in CloudFront. It's where your content is
 served it has a public endpoint with a domain like randomid.cloudfront.net, you
 can attach SSL certificates and CNAME records: alternate domain names the
@@ -405,6 +407,16 @@ the CloudFront distribution.
 responses. The cache key is basically the URL you are hitting plus other options
 like headers and cookies. When a request arrives at the distribution CloudFront
 searches it's cache for a matching key, if it matches then its a cache hit.
+
+Even if you don't cache nothing at your distribution, for example when serving
+an ALB API (since it's dynamic data you don't cache it), you still benefit from
+the TLS termination at the edge that CloudFront gives you. Also your request
+will travel the AWS backbone and not the Internet which reduces latency.
+
+Cloudfront integrates very well with WAF. It's the main recommendation when you
+want protection at the edge. This way you filter requests before they even hit
+your backend or frontend. Cloudfront WAF integration require Web ACls (the core
+WAF object) to be placed in us-east-1.
 
 ### Typical Cloudfront pattern
 
@@ -511,16 +523,20 @@ of the times is 200).
 
 ## API Gateway
 
-API Gateway is a service used to manage APIs at scale. It's main capability is
-deciding where to route requests based on path (/payments or /orders for example
-to each respective service). It also provides features such as authentication,
-authorization, TLS termination, rate limiting, caching, throttling requests,
-etc.
+API Gateway is a service used to manage APIs (backend) at scale. It's main
+capability is deciding where to route requests (which service) based on path
+(/payments or /orders for example to each respective service). It also very
+importantly provides features such as authentication, authorization, TLS
+termination, rate limiting, caching, throttling requests, etc. 
 
 A common pattern is to have API Gateway in front of an ALB. The API gateway
 receives the requests, processes them and forwards them to the correct ALB. The
 ALB then receives and distributes (load balances) the traffic across instances.
 CloudFront can further sit in front of the API Gateway for faster edge delivery.
+
+API Gateway is mainly employed as a front door for microservices (each
+microservice can be fronted then by an ALB). Or a full serverless backend with
+API Gateway + Lambda.
 
 Three **types of API** exist: HTTP API, REST API (can be all endpoint types),
 and Websocket API.
@@ -1204,58 +1220,6 @@ Kinesis) to persist them, for example in S3.
 Instead of DynamoDB streams you can streams changes to **Kinesis Data Streams**
 directly providing a higher retention period of up to 1 year.
 
-## AWS Storage Gateway
-
-**AWS Storage Gateway**: It's a virtual or physical device that allows on
-premises apps to access cloud storage (S3, FsX, EFS, etc) through NFS or SMB
-interfaces (you don't need to change how your applications work in order for
-them to have cloud storage). The gateways are a regional resource.
-
-A Storage Gateway has a **cache** for frequently accessed files. You control the
-size of the cache.
-
-### Types of Gateways
-
-| Gateway Type   | Description                                                                            |
-| -------------- | -------------------------------------------------------------------------------------- |
-| File Gateway   | Exposes S3 as an NFS or SMB share.                                                     |
-| FsX  Gateway   | A cache in front of FsX for Windows File Server speaking SMB.                          |
-| Volume Gateway | Exposes iSCSI block volumes with S3 or on premises disks underlying (depends on mode). |
-| Tape Gateway   | Presents VTL (Virtual Tape Library) over iSCSI.                                        |
-
-## AWS Backup
-
-**AWS Backup**: Manages backups across many AWS services in a central place.
-Examples include S3, EBS volumes, EFS, FsX, RDS, DynamoDB, etc.
-
-**Backup Vault**: The place where backups (recovery points) are stored. They use
-a KMS key to encrypt the recovery points. It's a regional resource. Vaults have
-a resource based policy for control.
-
-**Backup Plan**: Associated with a vault and configures the target (by arn or
-tags, tags is recommended), and when backups take place (cron). They specify the
-lifecycle of backups (when to transition them to cold storage for example), and
-when to copy to another region if its the case. If it's supported they also
-toggle PITR for backups. Backup plans run with a service role that needs
-permissions to interact with the services (default service role is not enough).
-
-Supports **continuous backups** through PITR for the following services: S3,
-RDS, and SAP Hana on EC2. PITRs are retained for a period of 35 days.
-
-Supports **application backup** for Windows VSS Applications on EC2.
-
-### Backups Lifecycle
-
-AWS Backup can transition backups to cold storage but there are two important
-constraints. Backups must remain in cold storage for at least 90 days before
-they can be retreived. There is also a data transfer cost associated to
-retreiving and the retreival is not immediate.
-
-### Cross-account and Cross-region Backups
-
-AWS Backup can automatically copy recovery points (backups) to other vaults in a
-different account or region. This is fundamental for DR and constrained SLAs.
-
 # AWS Application Integration
 
 ## Amazon Simple Notification Service (SNS)
@@ -1523,7 +1487,7 @@ Two deployment models MSK Provisioned where you choose the broker instance types
 (Standard or Express for higher throughput) count, and storage type. MSK
 Serverless, fully serverless you don't choose anything.
 
-# Migration And Transfer
+# Data Migration, Transfer and Backup
 
 ## DataSync
 
@@ -1546,6 +1510,58 @@ throttling so bandwidth is not consumed.
 Access is controlled via IAM Roles, for example DataSync needs access to S3 or
 EFS.
 
+## AWS Storage Gateway
+
+**AWS Storage Gateway**: It's a virtual or physical device that allows on
+premises apps to access cloud storage (S3, FsX, EFS, etc) through NFS or SMB
+interfaces (you don't need to change how your applications work in order for
+them to have cloud storage). The gateways are a regional resource.
+
+A Storage Gateway has a **cache** for frequently accessed files. You control the
+size of the cache.
+
+### Types of Gateways
+
+| Gateway Type   | Description                                                                            |
+| -------------- | -------------------------------------------------------------------------------------- |
+| File Gateway   | Exposes S3 as an NFS or SMB share.                                                     |
+| FsX Gateway    | A cache in front of FsX for Windows File Server speaking SMB.                          |
+| Volume Gateway | Exposes iSCSI block volumes with S3 or on premises disks underlying (depends on mode). |
+| Tape Gateway   | Presents VTL (Virtual Tape Library) over iSCSI.                                        |
+
+## AWS Backup
+
+**AWS Backup**: Manages backups across many AWS services in a central place.
+Examples include S3, EBS volumes, EFS, FsX, RDS, DynamoDB, etc.
+
+**Backup Vault**: The place where backups (recovery points) are stored. They use
+a KMS key to encrypt the recovery points. It's a regional resource. Vaults have
+a resource based policy for control.
+
+**Backup Plan**: Associated with a vault and configures the target (by arn or
+tags, tags is recommended), and when backups take place (cron). They specify the
+lifecycle of backups (when to transition them to cold storage for example), and
+when to copy to another region if its the case. If it's supported they also
+toggle PITR for backups. Backup plans run with a service role that needs
+permissions to interact with the services (default service role is not enough).
+
+Supports **continuous backups** through PITR for the following services: S3,
+RDS, and SAP Hana on EC2. PITRs are retained for a period of 35 days.
+
+Supports **application backup** for Windows VSS Applications on EC2.
+
+### Backups Lifecycle
+
+AWS Backup can transition backups to cold storage but there are two important
+constraints. Backups must remain in cold storage for at least 90 days before
+they can be retreived. There is also a data transfer cost associated to
+retreiving and the retreival is not immediate.
+
+### Cross-account and Cross-region Backups
+
+AWS Backup can automatically copy recovery points (backups) to other vaults in a
+different account or region. This is fundamental for DR and constrained SLAs.
+
 ## AWS Transfer Family
 
 Provides managed SFTP, FTPS, FTP and AS2 endpoints that integrate with AWS S3 or
@@ -1560,6 +1576,38 @@ customers).
 transfers. It can be storage or compute optimized.
 
 ## Database Migration Service
+
+Managed service that migrates data and optionally engine types between a source
+database to a destination database. It's mainly used for lift and shift
+migrations, i.e, migrating on prem to AWS. It's also very commonly used between
+RDS instances, mainly when wanting to change engine type. Also used for
+transfering from other clouds to AWS.
+
+The source database stays operational while the Replication Task is running.
+
+**Replication Instance**: An EC2 instance that DMS provisions for the
+Replication Task. You choose the instance size and it's important since it can
+slow the replication or stall it. You can opt in for serverless mode so you
+don't worry with capacity.
+
+**Repliation Task**: The actual task that defines the endpoints (source and
+destination database) and credentials to use (usually from Secrets Manager). The
+Replication Task is defined as a JSON object.
+
+Some monitoring is published to CloudWatch by default (CPUUtilization,
+FreeableMemory, etc). For Replication Task logs you need to opt in.
+
+### Migration Types
+
+**Full Load**: Migrates the existing data only, it's simple but while the
+replication task is ongoing new writes won't be captured.
+
+**CDC**: Migrates changes only from a given timestamp or log. Used when you
+already have data in the destination.
+
+**Full Load + CDC**: Migrates the current data and changes. DMS caches the
+changes while the full load is being migrated, then it applies those changes
+from the cache to the destination database.
 
 # Cost Optimization
 
