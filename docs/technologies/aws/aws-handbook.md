@@ -548,8 +548,38 @@ represents the on premises VPN device (router; firewall; software appliance).
 IPSec VPN connections are done via **Site-to-Site VPN**. You must also enable
 route propagation on the route tables of the VPC.
 
+## AWS Direct Connect
+
 **AWS Direct Connect**: Physical private (not encrypted) connection between AWS
-and your on premises data center/servers.
+and your on premises data center/servers (you avoid the internet entirely). The
+physical fiber connection terminates at a Direct Connect Location (a third party
+colo).
+
+### Virtual Interfaces
+
+**Virtual Interface (VIF)**: The direct connect physical connection carries
+multiple logical connections (VLAN). A virtual interface is essentially a
+logical connection each with its own BGP session.
+
+**Private VIF**: Used for extending on-prem network to a VPC (reaches a VPC).
+For extending to a single VPC the Private VIF connects to a VGW. For extending
+to multiple VPCs it connects to a **Direct Connect Gateway**. Also if you want
+to connect to a VPC in another region than the DX Location you must use a Direct
+Connect Gateway.
+
+**Public VIF**: Used to reach AWS public service endpoints (S3, DynamoDB, SQS,
+public EC2, etc).
+
+**Transit VIF**: Used for hub-and-spoke network architectures with many VPCs. It
+connects a Direct Connect Gateway to one or more Transit Gateways.
+
+### Connection Types
+
+**Dedicated Connection**: Owned by AWS. You own the port and choose from a
+variety of bandwidth (bigger than hosted connections). Many VIFs.
+
+**Hosted Connection**: Owned by a third party. They control the bandwith
+offerings and port range you get. Exactly one VIF per hosted connection.
 
 ## AWS Shield
 
@@ -1177,10 +1207,21 @@ directly providing a higher retention period of up to 1 year.
 ## AWS Storage Gateway
 
 **AWS Storage Gateway**: It's a virtual or physical device that allows on
-premises apps to access cloud storage (S3 File Gateway, FsX File Gateway
-(Windows), Volume Gateway (iSCSI block volumes), Tape Gateway (physical tape
-storage)), through NFS or SMB interfaces (you don't need to change how your
-applications work in order for them to have cloud storage).
+premises apps to access cloud storage (S3, FsX, EFS, etc) through NFS or SMB
+interfaces (you don't need to change how your applications work in order for
+them to have cloud storage). The gateways are a regional resource.
+
+A Storage Gateway has a **cache** for frequently accessed files. You control the
+size of the cache.
+
+### Types of Gateways
+
+| Gateway Type   | Description                                                                            |
+| -------------- | -------------------------------------------------------------------------------------- |
+| File Gateway   | Exposes S3 as an NFS or SMB share.                                                     |
+| FsX  Gateway   | A cache in front of FsX for Windows File Server speaking SMB.                          |
+| Volume Gateway | Exposes iSCSI block volumes with S3 or on premises disks underlying (depends on mode). |
+| Tape Gateway   | Presents VTL (Virtual Tape Library) over iSCSI.                                        |
 
 ## AWS Backup
 
@@ -1382,7 +1423,6 @@ high availability.
 
 # AWS Data and Analytics
 
-
 **AWS DataSync**: Allows bulk migration of a lot of data from on premises to
 AWS.
 
@@ -1487,9 +1527,24 @@ Serverless, fully serverless you don't choose anything.
 
 ## DataSync
 
-Provides low latency bulk data transfer from on premises storage to AWS storage.
-Or between AWS storage services.
+Managed data transfer service. Provides data transfer between on-premises to
+AWS, other cloud storages to AWS, or between AWS services themselves (S3 and EFS
+for example). It's designed to handle parallelism and retries and networking
+concerns for you.
 
+**Agent**: An agent that's deployed on premises or on other clouds and is needed
+in order for DataSync to work.
+
+**Location**: Can be a source or destination of the DataSync task to run.
+
+**Task**: The source and destination locations as well as options that govern
+the transfer. Some important options include metadata perservation (perseve
+POSIX permissions etc); filters (applied to the files to transfer); cloudwatch
+logs and metrics for per file audit; built-in scheduling (hourly minimum); or
+throttling so bandwidth is not consumed.
+
+Access is controlled via IAM Roles, for example DataSync needs access to S3 or
+EFS.
 
 ## AWS Transfer Family
 
@@ -1498,6 +1553,11 @@ EFS for on premises applications that use those protocols.
 
 ## AWS Snow Family
 
+Mostly deprecated only Snowball Edge is present (and not available for new
+customers).
+
+**Snowball Edge Device**: AWS ships you a physical device for very large data
+transfers. It can be storage or compute optimized.
 
 ## Database Migration Service
 
