@@ -386,7 +386,10 @@ an origin of your choosing. An origin is from where CloudFront is fetching the
 data to serve on it's edge servers, it commonly is an S3 bucket, an ALB or an
 EC2 instance serving web content. CloudFront also provides **TLS termination**,
 DDoS protection, WAF Integration and access control. You can easily setup ACM
-certificates with CloudFront.
+certificates with CloudFront. It also integrates with AWS Shield for DDoS
+protection.
+
+Cloudfront scales automatically.
 
 Cloudfront only accepts certificates from ACM in us-east-1 region.
 
@@ -417,6 +420,30 @@ Cloudfront integrates very well with WAF. It's the main recommendation when you
 want protection at the edge. This way you filter requests before they even hit
 your backend or frontend. Cloudfront WAF integration require Web ACls (the core
 WAF object) to be placed in us-east-1.
+
+Cloudfront reports metrics such as latency and number of requests to CloudWatch.
+You can also stream real-time logs to Amazon Kinesis Data Streams.
+
+**Flat-rate plans**: Bundles Cloudfront with Route53 and WAF and you pay a fixed
+monthly amount. Plans run from free to premium, up to 1000€ per month.
+
+Main use cases for Cloudfront include: static website delivery; delivery of
+dynamic content (APIs), for example behind an ELB; video streaming.
+
+### Cloudfront Access control
+
+**Geo-restrictions**: You restrict content based on geographic user location.
+
+**Signed URLs**: You allow temporary access to content by providing signed URLs
+(pay-per-view for example is a common use case, or access to premium content).
+
+### Running code at the edge
+
+**Cloudfront Functions**: Simple Javascript code for simple logic, header
+rewrites for example.
+
+**Lambda@Edge**: Full Lambda functions that run at the edge for more complex
+logic.
 
 ### Typical Cloudfront pattern
 
