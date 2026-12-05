@@ -437,6 +437,9 @@ dynamic content (APIs), for example behind an ELB; video streaming.
 **Signed URLs**: You allow temporary access to content by providing signed URLs
 (pay-per-view for example is a common use case, or access to premium content).
 
+**Signed Cookies**: Similar to signed URLs they restrict content access, by
+using cookies.
+
 ### Running code at the edge
 
 **Cloudfront Functions**: Simple Javascript code for simple logic, header
@@ -1382,6 +1385,9 @@ EventBridge is a serverless event bus service that integrates tightly with AWS
 Services. **Sources** emit **events** to a **bus**. **Rules** then match
 (through the use of **event patterns**) and deliver the events to **targets**.
 Finally targets perform a specific action.
+
+Eventbridge publishes important event metrics to CloudWatch metrics (not
+CloudWatch logs).
 
 EventBridge comes with a **default bus** that receives events from all AWS
 Services that work with EventBridge.
