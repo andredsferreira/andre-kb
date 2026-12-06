@@ -7,7 +7,7 @@ validation, caching, versioning, TLS, CORS, and monitoring.
 **Stage**: A deployed snapshot of your API that clients actually call. Usually
 you have three stages DEV, BENCH and PROD.
 
-### API Types
+## API Types
 
 **REST API**: Supports **WAF** integration.
 
@@ -15,7 +15,7 @@ you have three stages DEV, BENCH and PROD.
 
 **Websocket API**:
 
-### Endpoint Types
+## Endpoint Types
 
 **Edge Optimized**: Integrates with Cloudfront, only works for the REST HTTP API
 type. This is for clients that are geographically dispersed. ACM certificate
@@ -27,7 +27,7 @@ certificate must be in the same region as the API.
 **Private**: For clients that reach from inside the VPC (VPN also) through an
 interface endpoint.
 
-### Integration Types
+## Integration Types
 
 API Gateway integrates with different backend types, most notably AWS Lambda.
 
@@ -44,7 +44,7 @@ that exposes it's API (which are most of them).
 **VPC Link**: API Gateway routes requests to private VPC resources. REST API
 works with NLBs. HTTP API works with ALBs, NLBs, or CloudMap service.
 
-### Security
+## Security
 
 **IAM Authorization (SigV4)**: Clients use AWS credentials. This is for clients
 within AWS: other services, IAM Roles or Users, internal apps.
@@ -61,7 +61,7 @@ custom IdPs.
 **Resource Policies**: This applies to REST APIs only. It's an IAM Resource
 Policy to control access.
 
-### Monitoring
+## Monitoring
 
 Some CloudWatch metrics like Count, 4XXError, 5XXError, Latency are published by
 default at no extra cost.

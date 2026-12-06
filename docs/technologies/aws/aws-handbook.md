@@ -1093,6 +1093,9 @@ create DBs from them whenever you want. Snapshots are **regional** if you want
 to restore a DB from a snapshot in another region you must first copy the
 snapshot there.
 
+**Cross-region Automated Backups Replication**: Automatically copies automated
+backups to another region so you can do PITR there.
+
 **Blue Green Deployments**: RDS supports blue green deployments for safer risky
 upgrades such as schema changes or major engine version upgrades.
 
