@@ -52,6 +52,9 @@ within AWS: other services, IAM Roles or Users, internal apps.
 **Cognito User Pools**: This applies to REST APIs only. The client authenticates
 with Cognito and gets a JWT.
 
+**JWT Authorizer**: This applies to HTTP APIs. Validates a JWT against an IdP
+(Cognito, Auth0, Okta, EntraID, etc).
+
 **Lambda Authorizer**: You write a Lambda that handles authentication either
 **token based**, or **request based** (analyses specific headers). Used for
 custom IdPs.

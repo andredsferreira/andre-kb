@@ -53,4 +53,7 @@ patches. Tasks can include
 
 **Compliance**: Ensuring every instance meets certain compliance needs.
 
-## SSM Automation 
+## Parameter Store
+
+SSM Parameter Store is a key-value store used to stored configuration and
+secrets for applications.

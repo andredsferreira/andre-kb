@@ -894,7 +894,7 @@ Bucket names must be globally unique.
 Always enable **block all public access** on an S3 bucket. Even if the bucket
 would serve a public front end app you should put it behind a CloudFront
 distrbution where CloudFront reads from the bucket using **Origin Access Control
-(OAC)**. The bucket should stay interly private.
+(OAC)**. The bucket should stay entierly private.
 
 By default if you don't specify a bucket policy (Resource Policy) it will allow
 only principals (IAM Users, IAM Groups, Federated Users, etc) of that account
