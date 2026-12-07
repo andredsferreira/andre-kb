@@ -1356,13 +1356,13 @@ idempotent.
 SQS queues can be encrypted with KMS AWS Managed Keys or Customer Managed Keys.
 Every queue also has a Policy for access control.
 
-If the queue has a **redrive<> policy** enabled (which links the source queue with
+If the queue has a **redrive policy** enabled (which links the source queue with
 a DLQ), the parameter **maxReceiveCount** inside it tells us the max retries of
 consuming that message before its placed in the DLQ (each time a consumer calls
 ReceiveMessage on that message).
 
 **Dead Letter Queue (DLQ)**: A queue where message that have reached the maximum
-retries by the consumer are placed. They can be replaced in the normal SQS queue
+retries by the consumer are placed. They can be placed in the normal SQS queue
 for processing again if needed.
 
 ### SQS Queue Types

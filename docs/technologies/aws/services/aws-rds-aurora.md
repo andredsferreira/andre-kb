@@ -53,17 +53,25 @@ main use cases are doing risky schema updates or DB engine version bumps.
 **Storage Autoscaling**: You can enable autoscaling for storage capacity when
 creating a DB. When the DB reaches 90% capacity increases it.
 
+**Export to S3**: RDS supports exports to S3 as apache parquet. Works for
+automated backups, manual backups, or AWS Backup backups.
+
 ## Security
 
 **Security Groups** are mandatory when creating a database, they control network
 traffic. You should only allow traffic from your application tier instances to
 the DB (by referencing their SGs).
 
+**Default Authentication**: Access is controled via users and **passwords**.
+These credentials should be stored in **Secrets Manager**.
+
+**IAM Database Authentication**: Users still exist inside the database but
+passwords are replaced with short lived **tokens** provided by IAM. Crucially
+the database user must be associated with IAM; The caller (EC2 instance, Lambda,
+etc) must have authorization in it's policy to connect to the DB.
+
 **Encryption at rest** can only be enabled at database creation. All production
 databases should be encrypted.
-
-Access is controled via users and passwords. These credentials should be stored
-in **Secrets Manager**.
 
 **Encryption in transit** is supported through TLS. To verify certificates
 however you should download the RDS bundle to your workload and configure the
@@ -81,3 +89,27 @@ failover** times.
 
 Allows you access to the underlying OS that the DB instance runs on. This is
 only available for **Oracle** and **SQL Server** engines.
+
+## Aurora
+
+Aurora is AWS's own database engine that speaks the Postgres or MySQL wire
+protocol. It is only compatible with those two engines. The main difference from
+standard RDS is the **compute and storage decoupling**. It is also more
+**performant** than RDS counterparts. Storage is not backed by EBS volumes but
+it's specifically designed to be **shared and distributed**.
+
+**Aurora Serverless v2**: Compute autoscales in ACU units. It can mix with
+provsioned instances.
+
+**Aurora Global Database**: Provides replication in up to **5 regions**. RPO
+typically is **under 1 second**. RTO is usually **1 minute or less**. It also
+supports **write forwarding**: secondary clusters may accept writes and forward
+them to the primary cluster (the cluster in the main region). The main cluster
+is the one that still executes the writes though.
+
+### Aurora Storage
+
+Data in Aurora is **replicated six ways across three AZs**. Cluster volumes
+autoscale storage automatically in increments of 10GB.
+
+Two different storage configurations exist. **Standard** and **IO Optimized**.
