@@ -925,10 +925,17 @@ and expiration rules, which delete objects after a set period of time.
 
 **S3 Replication**: You can enable replication to replicate objects between
 buckets (its asynchronous the objects takes time to replicate). Versioning must
-be enabled in both buckets; existing objects don't get replicated automatically
-(only updated and created ones). Deletion of version or delete markers are not
-replicated; replication can be enabled cross region and even cross accounts (an
-IAM Role is needed).
+be enabled in both buckets; **existing objects don't get replicated
+automatically** (only updated and created ones). Deletion of version or delete
+markers are not replicated; replication can be enabled cross region and even
+cross accounts (an IAM Role is needed).
+
+**S3 Batch Replication**: Used to replicate a high volume of objects from a
+bucket to another. It's commonly used for objects that previously existed since
+CRR and SRR don't apply to existing objects.
+
+**S3 Event Notifications**: S3 can automatically integrate with SNS, SQS or
+Lambda for EDAs. It streams events such as objects puts or deletes.
 
 **S3 Requester Pays**: Used for sharing large amounts of data, where the
 requester pays for data transfer and requesting fees, not the bucket owner.
@@ -940,6 +947,11 @@ objects **content** not on large amounts of objects/data.
 world (uses POIs as the network infrastructure). It's useful if you have
 customers spread arround the globe. In some regions however it can be slower
 than standard S3.
+
+**S3 Storage Lens**: Analytics and visibility features across your organization,
+account, or buckets. It gives you dashboard with information such as total
+bytes, number of objects, number of requests, incomplete multi-part uploads,
+unencrypted buckets, etc.
 
 You should leverage **S3 Access Points** to customize at a granular level access
 to objects. This is useful when several teams need access with different
@@ -1618,6 +1630,8 @@ database to a destination database. It's mainly used for lift and shift
 migrations, i.e, migrating on prem to AWS. It's also very commonly used between
 RDS instances, mainly when wanting to change engine type. Also used for
 transfering from other clouds to AWS.
+
+DMS works between RDS and DynamoDB and vice-versa.
 
 The source database stays operational while the Replication Task is running.
 
