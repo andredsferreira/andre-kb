@@ -823,6 +823,12 @@ through the CLI or IaC tools like Terraform (resource like
 aws_appautoscaling_target, aws_appautoscaling_policy,
 aws_appautoscaling_scheduled_action, etc).
 
+**Snap Start**: It reduces startup time of lambda functions by saving a snapshot
+of the starting enviornment for a **published version**. Newly created
+environments and Lambdas launched from them still require a **restore step**,
+the process of restoring the environment from the snapshot. Unlike provisioned
+concurrency it doesn't need to keep environments active.
+
 **Execution Role**: Every Lambda runs with an Execution Role which is an IAM
 Role that Lambda assumes at runtime and specifies which services the function
 can interact with. If you want your function to interact with S3 or DynamoDB for
@@ -1469,7 +1475,8 @@ lives.
 **Glue Job**: The ETL work unit of Glue (the default is a Spark job). It's an
 PySpark script basically. Everytime Glue runs a Job it spins up a Spark cluster
 and then tears it down (this takes time). Like Lambdas Glue jobs also have
-execution roles as an IAM mechanism.
+execution roles as an IAM mechanism. Glue Jobs need to be triggered by
+something.
 
 By default Glue Jobs read all data from the sources, if you want to read new
 data only you should use **bookmarks**. It is how Glue handles incremental
