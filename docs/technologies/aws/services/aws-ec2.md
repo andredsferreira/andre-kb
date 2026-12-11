@@ -26,7 +26,7 @@ plan you can optionally convert the EC2 instance type later.
     expensive. You can pay **all-upfront**, **partial-upfront**, or
     **no-upfront**.
 
-  - **Scope**: RIs can be scoped regionally, i.e, that discount applies to all
+  - **Scope**: RIs can be scoped **regionally**, i.e, that discount applies to all
     instances across the region AZs, but with no capacity reservation. If you
     wan't **capacity reservation** the scope must be **zonal**, i.e, applied to
     one AZ.
@@ -41,3 +41,31 @@ that exceeds that comitement is billed on demand. Two types exist:
     flexibility to change the instance family, tenancy, OS, etc. This gives you
     a smaller discount. Scoped to many regions.
 
+## Placement Groups
+
+Defines where AWS physically places your instances on the underlying hardware.
+
+**Cluster**: Places the instances on the same hardware rack, scoped to one AZ.
+Instaces will have very low latency when communicating with each other but a
+rack failure can cause an outage on the cluster.
+
+**Spread**: Spreads the instances across hardware racks. It can span **multiple
+AZs**. There is a maximum of 7 instances per group (rack).
+
+**Partitioned**: Instances are divided into logical partitions and placed on
+seperate hardware. It can span **multiple AZs**. Maximum of 7 instances per
+partition.
+
+Not all instance types support all types of placement groups.
+
+**Auto Scaling**: You can specify the type of placement of an ASG in the
+**launch template**.
+
+## Capacity Reservation
+
+**On Demand Capacity Reservation**: You can reserve capacity for your EC2
+instances in a **signle AZ**. Capacity reservation guarantees that when you want
+to launch a certain type of instance you will have guaranteed capacity to do so.
+You pay for the capacity reservation whether you use it or not.
+
+  - **Cancel at anytime**
