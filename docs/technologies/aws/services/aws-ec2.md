@@ -68,4 +68,3 @@ instances in a **signle AZ**. Capacity reservation guarantees that when you want
 to launch a certain type of instance you will have guaranteed capacity to do so.
 You pay for the capacity reservation whether you use it or not.
 
-  - **Cancel at anytime**
