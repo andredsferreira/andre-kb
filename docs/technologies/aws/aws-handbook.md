@@ -61,7 +61,8 @@ encryption** to encrypt the keys. KMS Keys are a regional resource.
 Each key has a **policy** attached to it that describes which actions IAM Users
 or IAM Roles can perform with KMS: encrypt, decrypt, delete the key, etc. In
 order to be used it must specify the root account as principal and allow all kms
-actions on all resources.
+actions on all resources. For example, for encrypting and decrypting an S3
+bucket those permissions are defined within the key policy.
 
 In cryptography terms, it supports symmetric and asymmetric keys. Most workloads
 use symmetric keys, asymmetric keys are more expensive per API call and do not
@@ -82,10 +83,13 @@ encryption and decryption).
 
 ### Where key material comes from
 
-By default all key material comes from KMS although you can import your own key
-material into a CMK. But in that case you are the one responsible for rotating
-it if needed. You can also import key from AWS CloudHSM store or an external
-keystore.
+You can define the type of key material at the **creation time** of a CMK. This
+can't be modified later.
+
+By default all key material comes from KMS although you can **import your own key
+material into a CMK**. But in that case you are the one responsible for rotating
+it if needed. You can also import key from **AWS CloudHSM** store or an **external
+keystore**.
 
 ### KMS Envelope Encryption How it Works
 

@@ -51,7 +51,9 @@ installed software, installed OS, network config, and running services.
 **Maintenance Windows**: Scheduled periods to run disruptive **tasks** like
 patches. Tasks can include 
 
-**Compliance**: Ensuring every instance meets certain compliance needs.
+**Compliance**: Ensuring every instance meets certain compliance needs. A very
+common pattern is to use AWS Config to identify uncompliant resource and then
+apply Systems Manager to remediate them
 
 ## Parameter Store
 

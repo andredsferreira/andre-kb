@@ -45,3 +45,5 @@ has a resource based policy commonly used to deny non-TLS connections.
 **Access Points**: Specific access points for your applications where you can
 define a **fixed POSIX UID** or **root directory**. Offloads UID management on
 the clients.
+
+## Monitoring
